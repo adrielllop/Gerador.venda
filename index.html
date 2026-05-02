@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Sensibilidade FF - A Mira Perfeita</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0a0a14;
+            --bg-card: #0d0d24;
+            --primary: #00b4d8;
+            --primary-bright: #00e5ff;
+            --primary-dark: #0077b6;
+            --accent: #3a86ff;
+            --accent-neon: #4cc9f0;
+            --text: #e0e0e0;
+            --text-bright: #ffffff;
+            --text-dim: #a0a0b8;
+            --danger: #ff4d6d;
+            --success: #00f5d4;
+            --border-glow: rgba(0, 180, 216, 0.4);
+            --shadow-neon: 0 0 20px rgba(0, 229, 255, 0.4), 0 0 60px rgba(0, 180, 216, 0.2);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-dark);
+            font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0 20px 40px;
+            position: relative;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(ellipse at 50% 20%, rgba(0, 180, 216, 0.08) 0%, transparent 70%),
+                radial-gradient(ellipse at 80% 80%, rgba(58, 134, 255, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 70%, rgba(0, 229, 255, 0.04) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* Particles Canvas */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Main Content Wrapper */
+        .main-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Header Image */
+        .header-image-container {
+            width: 100%;
+            margin: 20px 0 10px;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .header-image-container::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 10%;
+            width: 80%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-bright), transparent);
+            opacity: 0.6;
+        }
+
+        .header-image {
+            max-width: 100%;
+            width: 350px;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: var(--shadow-neon), 0 0 0 2px rgba(0, 229, 255, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            image-rendering: auto;
+        }
+
+        .header-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.6), 0 0 80px rgba(0, 180, 216, 0.35), 0 0 0 3px rgba(0, 229, 255, 0.7);
+        }
+
+        /* Title Section */
+        .title-section {
+            text-align: center;
+            margin: 25px 0 10px;
+        }
+
+        .main-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(180deg, #ffffff 0%, #b0e0ff 30%, #00b4d8 70%, #0077b6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(0, 229, 255, 0.5));
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 500;
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            color: var(--accent-neon);
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        .tagline {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary-bright);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 5px 0 0;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
+        }
+
+        /* Price Cards Container */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            width: 100%;
+            margin: 25px 0;
+        }
+
+        .price-card {
+            background: var(--bg-card);
+            border: 1.5px solid rgba(0, 180, 216, 0.25);
+            border-radius: 20px;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: var(--shadow-card), inset 0 0 0 rgba(0, 229, 255, 0);
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .price-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(0, 229, 255, 0.1), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+
+        .price-card:hover {
+            border-color: var(--primary-bright);
+            box-shadow: 0 0 30px rgba(0, 180, 216, 0.5), 0 0 60px rgba(0, 180, 216, 0.25), inset 0 0 30px rgba(0, 229, 255, 0.05);
+            transform: translateY(-8px);
+        }
+
+        .price-card:hover::before {
+            opacity: 1;
+            animation: rotateGlow 3s linear infinite;
+        }
+
+        @keyframes rotateGlow {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .price-card .icon-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(0, 180, 216, 0.1);
+            border: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 1.8rem;
+            color: var(--primary-bright);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .price-card:hover .icon-circle {
+            background: rgba(0, 229, 255, 0.2);
+            border-color: var(--primary-bright);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.5);
+        }
+
+        .price-card .duration {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--text-bright);
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .price-card .price {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 2.2rem;
+            color: var(--primary-bright);
+            margin: 10px 0 5px;
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+            position: relative;
+            z-index: 2;
+        }
+
+        .price-card .price small {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-dim);
+        }
+
+        .price-card .btn-buy {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 4px 15px rgba(0, 119, 182, 0.5);
+            text-decoration: none;
+        }
+
+        .price-card .btn-buy:hover {
+            background: linear-gradient(135deg, var(--primary-bright), var(--accent-neon));
+            box-shadow: 0 6px 25px rgba(0, 229, 255, 0.7), 0 0 40px rgba(0, 180, 216, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .price-card .btn-buy:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 10px rgba(0, 229, 255, 0.5);
+        }
+
+        /* Highlight Card - Teste */
+        .highlight-card {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(0, 180, 216, 0.2) 0%, rgba(0, 119, 182, 0.3) 100%);
+            border: 2px solid var(--primary-bright);
+            box-shadow: 0 0 35px rgba(0, 229, 255, 0.5), 0 0 70px rgba(0, 180, 216, 0.3);
+            animation: pulseBorder 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseBorder {
+            0%,
+            100% {
+                border-color: var(--primary-bright);
+                box-shadow: 0 0 35px rgba(0, 229, 255, 0.5), 0 0 70px rgba(0, 180, 216, 0.3);
+            }
+            50% {
+                border-color: #ffffff;
+                box-shadow: 0 0 50px rgba(255, 255, 255, 0.6), 0 0 90px rgba(0, 229, 255, 0.5);
+            }
+        }
+
+        .highlight-card .badge {
+            position: absolute;
+            top: -15px;
+            right: 20px;
+            background: var(--danger);
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            z-index: 5;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.6);
+            animation: bounceBadge 1.5s ease-in-out infinite;
+        }
+
+        @keyframes bounceBadge {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .highlight-card .btn-buy {
+            background: linear-gradient(135deg, var(--danger), #ff6b81);
+            box-shadow: 0 4px 20px rgba(255, 77, 109, 0.6);
+            font-size: 1.1rem;
+            padding: 14px 35px;
+            letter-spacing: 2px;
+        }
+
+        .highlight-card .btn-buy:hover {
+            background: linear-gradient(135deg, #ff6b81, #ff8fa3);
+            box-shadow: 0 6px 30px rgba(255, 77, 109, 0.9), 0 0 50px rgba(255, 77, 109, 0.5);
+        }
+
+        /* Motto */
+        .motto-section {
+            text-align: center;
+            margin: 10px 0 25px;
+            width: 100%;
+        }
+
+        .motto-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: var(--text-bright);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.8), 0 0 40px rgba(0, 180, 216, 0.5);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: inline-block;
+            border: 1px solid rgba(0, 229, 255, 0.4);
+        }
+
+        .motto-text i {
+            color: var(--primary-bright);
+            margin: 0 8px;
+        }
+
+        /* Footer */
+        .footer-note {
+            text-align: center;
+            margin-top: 10px;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 500px) {
+            .pricing-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            .price-card {
+                padding: 18px 12px;
+            }
+            .price-card .price {
+                font-size: 1.6rem;
+            }
+            .highlight-card {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+            .highlight-card {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="main-wrapper">
+        <!-- Imagem do Gerador -->
+        <div class="header-image-container">
+            <img src="https://i.postimg.cc/sDsgyQpT/file-00000000ade871f5bebaf0cf6123a812.png"
+            alt="Gerador de Sensibilidade FF"
+            class="header-image"
+            loading="eager"
+            onerror="this.style.border='2px dashed #ff4d6d'; this.style.padding='20px'; this.style.content='Imagem não carregada';">
+        </div>
+
+        <!-- Título -->
+        <div class="title-section">
+            <h1 class="main-title">Gerador de Sensibilidade</h1>
+            <p class="subtitle">Free Fire • Elite Config</p>
+            <p class="tagline">🎯 A Mira dos Campeões 🎯</p>
+        </div>
+
+        <!-- Tabela de Preços -->
+        <div class="pricing-grid">
+            <!-- 1 DIA -->
+            <div class="price-card" data-plan="1 DIA">
+                <div class="icon-circle"><i class="fa-solid fa-bolt"></i></div>
+                <div class="duration">1 DIA</div>
+                <div class="price">R$ 2,99</div>
+                <a href="https://wa.me/5534999786099?text=Ol%C3%A1!%20Quero%20adquirir%20o%20Gerador%20de%20Sensibilidade%20FF%20-%20Plano%20de%201%20DIA%20por%20R%24%202%2C99"
+                class="btn-buy" target="_blank" rel="noopener">
+                <i class="fa-brands fa-whatsapp"></i> COMPRAR
+            </a>
+        </div>
+
+        <!-- 3 DIAS -->
+        <div class="price-card" data-plan="3 DIAS">
+            <div class="icon-circle"><i class="fa-solid fa-calendar-day"></i></div>
+            <div class="duration">3 DIAS</div>
+            <div class="price">R$ 6,99</div>
+            <a href="https://wa.me/5534999786099?text=Ol%C3%A1!%20Quero%20adquirir%20o%20Gerador%20de%20Sensibilidade%20FF%20-%20Plano%20de%203%20Dias%20por%20R%24%206%2C99"
+            class="btn-buy" target="_blank" rel="noopener">
+            <i class="fa-brands fa-whatsapp"></i> COMPRAR
+        </a>
+    </div>
+
+    <!-- 7 DIAS -->
+    <div class="price-card" data-plan="7 DIAS">
+        <div class="icon-circle"><i class="fa-solid fa-clock"></i></div>
+        <div class="duration">7 DIAS</div>
+        <div class="price">R$ 12,99</div>
+        <a href="https://wa.me/5534999786099?text=Ol%C3%A1!%20Quero%20adquirir%20o%20Gerador%20de%20Sensibilidade%20FF%20-%20Plano%20de%207%20Dias%20por%20R%24%2012%2C99"
+        class="btn-buy" target="_blank" rel="noopener">
+        <i class="fa-brands fa-whatsapp"></i> COMPRAR
+    </a>
+</div>
+
+<!-- 10 DIAS -->
+<div class="price-card" data-plan="10 DIAS">
+    <div class="icon-circle"><i class="fa-solid fa-fire"></i></div>
+    <div class="duration">10 DIAS</div>
+    <div class="price">R$ 17,99</div>
+    <a href="https://wa.me/5534999786099?text=Ol%C3%A1!%20Quero%20adquirir%20o%20Gerador%20de%20Sensibilidade%20FF%20-%20Plano%20de%2010%20Dias%20por%20R%24%2017%2C99"
+    class="btn-buy" target="_blank" rel="noopener">
+    <i class="fa-brands fa-whatsapp"></i> COMPRAR
+</a>
+</div>
+
+<!-- 30 DIAS -->
+<div class="price-card" data-plan="30 DIAS">
+    <div class="icon-circle"><i class="fa-solid fa-crown"></i></div>
+    <div class="duration">30 DIAS</div>
+    <div class="price">R$ 34,99</div>
+    <a href="https://wa.me/5534999786099?text=Ol%C3%A1!%20Quero%20adquirir%20o%20Gerador%20de%20Sensibilidade%20FF%20-%20Plano%20de%2030%20Dias%20por%20R%24%2034%2C99"
+    class="btn-buy" target="_blank" rel="noopener">
+    <i class="fa-brands fa-whatsapp"></i> COMPRAR
+</a>
+</div>
+
+<!-- TESTE - Destaque -->
+<div class="price-card highlight-card" data-plan="TESTE">
+    <span class="badge">🔥 OFERTA</span>
+    <div class="icon-circle" style="background: rgba(255,77,109,0.15); border-color: #ff4d6d;">
+        <i class="fa-solid fa-gift" style="color: #ff6b81;"></i>
+    </div>
+    <div class="duration" style="font-size: 1.8rem;">TESTE</div>
+    <div class="price" style="color: #ff6b81; text-shadow: 0 0 15px rgba(255,77,109,0.6);">
+        R$ 2,99
+    </div>
+    <p style="color: #ffb3c1; font-weight: 600; margin: 5px 0; z-index: 2; position: relative;">
+        POR APENAS R$ 2,99!
+    </p>
+    <a href="https://wa.me/5534999786099?text=Ol%C3%A1!%20Tenho%20interesse%20no%20TESTE%20do%20Gerador%20de%20Sensibilidade%20FF%20por%20apenas%20R%24%202%2C99"
+    class="btn-buy" target="_blank" rel="noopener">
+    <i class="fa-brands fa-whatsapp"></i> TESTAR AGORA
+</a>
+</div>
+</div>
+
+<!-- Motto -->
+<div class="motto-section">
+    <p class="motto-text">
+        <i class="fa-solid fa-star"></i> QUEM USA NÃO VOLTA ATRÁS! <i class="fa-solid fa-star"></i>
+    </p>
+</div>
+
+<!-- Footer -->
+<div class="footer-note">
+    <i class="fa-solid fa-lock"></i> Pagamento seguro • Suporte via WhatsApp • Ativação instantânea
+</div>
+</div>
+
+<script>
+    // Particles Animation - Gamer Style
+    (function() {
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        const PARTICLE_COUNT = 70;
+        const COLORS = [
+            'rgba(0, 229, 255, 0.7)',
+            'rgba(0, 180, 216, 0.6)',
+            'rgba(76, 201, 240, 0.5)',
+            'rgba(58, 134, 255, 0.6)',
+            'rgba(0, 119, 182, 0.5)',
+            'rgba(255, 255, 255, 0.3)',
+        ];
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        function createParticle() {
+            return {
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: Math.random() * 2.5 + 0.8,
+                color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                speedX: (Math.random() - 0.5) * 0.4,
+                speedY: (Math.random() - 0.5) * 0.4 - 0.2,
+                life: 1,
+                decay: Math.random() * 0.003 + 0.002,
+                pulse: Math.random() * Math.PI * 2,
+            };
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                particles.push(createParticle());
+            }
+        }
+
+        function drawParticle(p) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+
+            // Glow effect
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = p.color.replace('0.7', '0.1').replace('0.6', '0.08').replace('0.5', '0.06').replace('0.3',
+                '0.04');
+            ctx.fill();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.speedX;
+                p.y += p.speedY;
+                p.life -= p.decay;
+
+                // Pulsing radius
+                p.pulse += 0.02;
+                p.radius = (Math.sin(p.pulse) * 0.5 + 1.8) * p.life;
+
+                if (p.life <= 0 || p.x < -20 || p.x > width + 20 || p.y < -20 || p.y > height + 20) {
+                    particles[i] = createParticle();
+                    particles[i].y = height + 10;
+                }
+
+                drawParticle(p);
+            }
+
+            // Draw connecting lines for nearby particles
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 100) {
+                        const opacity = (1 - dist / 100) * 0.12;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(0, 229, 255, ${opacity})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            resize();
+            initParticles();
+        });
+
+        resize();
+        initParticles();
+        animate();
+
+        // Track card clicks for analytics (optional)
+        document.querySelectorAll('.price-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                // If the click was on the button/link itself, let it propagate
+                if (e.target.closest('.btn-buy')) return;
+                // Otherwise, find the button inside and click it
+                const btn = this.querySelector('.btn-buy');
+                if (btn) btn.click();
+            });
+        });
+    })();
+</script>
+</body>
+</html>
